@@ -1,0 +1,9 @@
+/target/
+/dist/
+/mobile/.gradle/
+/mobile/app/build/
+/mobile/app/src/main/jniLibs/
+/mobile/local.properties
+**/*.rs.bk
+*.pdb
+*.log
