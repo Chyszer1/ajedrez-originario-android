@@ -188,7 +188,8 @@ fn build_browser_tree(
                 height: percent(100.0),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(12.0),
-                padding: UiRect::all(px(22.0)),
+                padding: UiRect::all(px(16.0)),
+                overflow: Overflow::scroll_y(),
                 ..default()
             },
             BackgroundColor(Color::srgb(0.09, 0.075, 0.068)),
@@ -199,8 +200,12 @@ fn build_browser_tree(
             // Cabecera
             root.spawn(Node {
                 flex_direction: FlexDirection::Row,
+                flex_wrap: FlexWrap::Wrap,
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::SpaceBetween,
+                row_gap: px(8.0),
+                column_gap: px(8.0),
+                flex_shrink: 0.0,
                 ..default()
             })
             .with_children(|hdr| {

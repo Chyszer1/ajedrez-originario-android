@@ -266,6 +266,24 @@ fn spawn_menu_tree(
     let origin_king = sprites.get(Faction::Mapuche, Role::King);
     let bot = &BOT_PROFILES[config.bot_index % BOT_PROFILES.len()];
 
+    #[cfg(target_os = "android")]
+    let (root_padding, logo_px, crest_px, king_px, title_sz, sub_sz) = (
+        UiRect {
+            left: px(12.0),
+            right: px(12.0),
+            top: px(14.0),
+            bottom: px(28.0),
+        },
+        46.0,
+        30.0,
+        40.0,
+        22.0,
+        11.5,
+    );
+    #[cfg(not(target_os = "android"))]
+    let (root_padding, logo_px, crest_px, king_px, title_sz, sub_sz) =
+        (UiRect::all(px(14.0)), 60.0, 40.0, 58.0, 30.0, 13.0);
+
     commands
         .spawn((
             Node {
@@ -273,9 +291,9 @@ fn spawn_menu_tree(
                 height: percent(100.0),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
+                justify_content: JustifyContent::FlexStart,
                 row_gap: px(10.0),
-                padding: UiRect::all(px(14.0)),
+                padding: root_padding,
                 overflow: Overflow::scroll_y(),
                 ..default()
             },
@@ -288,32 +306,39 @@ fn spawn_menu_tree(
             root.spawn((
                 ImageNode::new(app_logo),
                 Node {
-                    width: px(60.0),
-                    height: px(60.0),
+                    width: px(logo_px),
+                    height: px(logo_px),
+                    flex_shrink: 0.0,
                     ..default()
                 },
             ));
 
             root.spawn(Node {
+                width: percent(100.0),
+                max_width: px(710.0),
                 flex_direction: FlexDirection::Row,
+                flex_wrap: FlexWrap::Wrap,
+                justify_content: JustifyContent::Center,
                 align_items: AlignItems::Center,
-                column_gap: px(14.0),
+                column_gap: px(10.0),
+                row_gap: px(4.0),
+                flex_shrink: 0.0,
                 ..default()
             })
             .with_children(|row| {
                 row.spawn((
                     ImageNode::new(mapuche_crest),
                     Node {
-                        width: px(40.0),
-                        height: px(40.0),
+                        width: px(crest_px),
+                        height: px(crest_px),
                         ..default()
                     },
                 ));
                 row.spawn((
                     ImageNode::new(left_king),
                     Node {
-                        width: px(58.0),
-                        height: px(58.0),
+                        width: px(king_px),
+                        height: px(king_px),
                         ..default()
                     },
                     HeaderLeftKing,
@@ -327,22 +352,24 @@ fn spawn_menu_tree(
                 .with_children(|title_col| {
                     title_col.spawn((
                         Text::new("AJEDREZ ORIGINARIO"),
-                        scaled_font(30.0, ts),
+                        scaled_font(title_sz, ts),
+                        TextLayout::justify(Justify::Center),
                         TextColor(Color::srgb(0.95, 0.85, 0.65)),
                     ));
                     title_col.spawn((
                         Text::new(format!(
                             "Mapuche vs Rapa Nui  •  Piezas Clásicas  •  Bots Estratégicos  •  v{CURRENT_VERSION}"
                         )),
-                        scaled_font(13.0, ts),
+                        scaled_font(sub_sz, ts),
+                        TextLayout::justify(Justify::Center),
                         TextColor(Color::srgb(0.76, 0.68, 0.56)),
                     ));
                 });
                 row.spawn((
                     ImageNode::new(right_king),
                     Node {
-                        width: px(58.0),
-                        height: px(58.0),
+                        width: px(king_px),
+                        height: px(king_px),
                         ..default()
                     },
                     HeaderRightKing,
@@ -350,8 +377,8 @@ fn spawn_menu_tree(
                 row.spawn((
                     ImageNode::new(rapa_crest),
                     Node {
-                        width: px(40.0),
-                        height: px(40.0),
+                        width: px(crest_px),
+                        height: px(crest_px),
                         ..default()
                     },
                 ));
@@ -360,11 +387,13 @@ fn spawn_menu_tree(
             // Tarjeta principal con 4 pestañas limpias
             root.spawn((
                 Node {
-                    width: px(710.0),
+                    width: percent(100.0),
+                    max_width: px(710.0),
                     flex_direction: FlexDirection::Column,
                     align_items: AlignItems::Stretch,
+                    flex_shrink: 0.0,
                     row_gap: px(10.0),
-                    padding: UiRect::all(px(16.0)),
+                    padding: UiRect::all(px(14.0)),
                     border: UiRect::all(px(2.0)),
                     border_radius: BorderRadius::all(px(14.0)),
                     ..default()
@@ -376,7 +405,9 @@ fn spawn_menu_tree(
                 // Barra de pestañas
                 card.spawn(Node {
                     flex_direction: FlexDirection::Row,
-                    column_gap: px(8.0),
+                    flex_wrap: FlexWrap::Wrap,
+                    column_gap: px(6.0),
+                    row_gap: px(6.0),
                     ..default()
                 })
                 .with_children(|tabs| {
@@ -396,7 +427,8 @@ fn spawn_menu_tree(
                         tabs.spawn((
                             Node {
                                 flex_grow: 1.0,
-                                padding: UiRect::axes(px(10.0), px(8.0)),
+                                min_width: px(130.0),
+                                padding: UiRect::axes(px(10.0), px(9.0)),
                                 justify_content: JustifyContent::Center,
                                 border: UiRect::all(px(1.5)),
                                 border_radius: BorderRadius::all(px(8.0)),
@@ -448,6 +480,11 @@ fn spawn_menu_tree(
                         QuickSummaryLabel,
                     ));
 
+                    #[cfg(target_os = "android")]
+                    let quick_bot_label = "▶  Partida Rápida vs Bot";
+                    #[cfg(not(target_os = "android"))]
+                    let quick_bot_label = "▶  Partida Rápida vs Bot (Enter)";
+
                     qp.spawn((
                         Node {
                             padding: UiRect::axes(px(18.0), px(14.0)),
@@ -463,20 +500,28 @@ fn spawn_menu_tree(
                     ))
                     .observe(on_menu_click)
                     .with_child((
-                        Text::new("▶  Partida Rápida vs Bot (Enter)"),
+                        Text::new(quick_bot_label),
                         scaled_font(18.0, ts),
                         TextColor(Color::WHITE),
                     ));
 
+                    #[cfg(target_os = "android")]
+                    let two_players_label = "2 Jugadores (Mismo Dispositivo)";
+                    #[cfg(not(target_os = "android"))]
+                    let two_players_label = "2 Jugadores Rápida (Mismo PC)";
+
                     qp.spawn(Node {
                         flex_direction: FlexDirection::Row,
+                        flex_wrap: FlexWrap::Wrap,
                         column_gap: px(10.0),
+                        row_gap: px(8.0),
                         ..default()
                     })
                     .with_children(|row| {
                         row.spawn((
                             Node {
                                 flex_grow: 1.0,
+                                min_width: px(160.0),
                                 padding: UiRect::axes(px(12.0), px(10.0)),
                                 justify_content: JustifyContent::Center,
                                 border: UiRect::all(px(1.5)),
@@ -489,14 +534,16 @@ fn spawn_menu_tree(
                         ))
                         .observe(on_menu_click)
                         .with_child((
-                            Text::new("2 Jugadores Rápida (Mismo PC)"),
+                            Text::new(two_players_label),
                             scaled_font(14.0, ts),
+                            TextLayout::justify(Justify::Center),
                             TextColor(Color::srgb(0.96, 0.90, 0.80)),
                         ));
 
                         row.spawn((
                             Node {
                                 flex_grow: 1.0,
+                                min_width: px(160.0),
                                 padding: UiRect::axes(px(12.0), px(10.0)),
                                 justify_content: JustifyContent::Center,
                                 border: UiRect::all(px(1.5)),
@@ -511,6 +558,7 @@ fn spawn_menu_tree(
                         .with_child((
                             Text::new("Configurar Pueblo, Bot y Reloj..."),
                             scaled_font(13.5, ts),
+                            TextLayout::justify(Justify::Center),
                             TextColor(Color::srgb(0.92, 0.84, 0.72)),
                         ));
                     });
@@ -518,14 +566,17 @@ fn spawn_menu_tree(
                     // Accesos rápidos útiles
                     qp.spawn(Node {
                         flex_direction: FlexDirection::Row,
+                        flex_wrap: FlexWrap::Wrap,
                         column_gap: px(10.0),
+                        row_gap: px(8.0),
                         ..default()
                     })
                     .with_children(|row| {
                         row.spawn((
                             Node {
                                 flex_grow: 1.0,
-                                padding: UiRect::axes(px(12.0), px(8.0)),
+                                min_width: px(160.0),
+                                padding: UiRect::axes(px(12.0), px(9.0)),
                                 justify_content: JustifyContent::Center,
                                 border: UiRect::all(px(1.5)),
                                 border_radius: BorderRadius::all(px(8.0)),
@@ -542,12 +593,15 @@ fn spawn_menu_tree(
                                 STRATEGY_CATALOG.len()
                             )),
                             scaled_font(13.0, ts),
+                            TextLayout::justify(Justify::Center),
                             TextColor(Color::srgb(0.95, 0.87, 0.70)),
                         ));
 
+                        #[cfg(not(target_os = "android"))]
                         row.spawn((
                             Node {
                                 flex_grow: 1.0,
+                                min_width: px(160.0),
                                 padding: UiRect::axes(px(12.0), px(8.0)),
                                 justify_content: JustifyContent::Center,
                                 border: UiRect::all(px(1.5)),
@@ -593,7 +647,9 @@ fn spawn_menu_tree(
                     ));
                     cust.spawn(Node {
                         flex_direction: FlexDirection::Row,
+                        flex_wrap: FlexWrap::Wrap,
                         column_gap: px(10.0),
+                        row_gap: px(8.0),
                         ..default()
                     })
                     .with_children(|styles| {
@@ -650,7 +706,9 @@ fn spawn_menu_tree(
                     // Modo
                     cust.spawn(Node {
                         flex_direction: FlexDirection::Row,
+                        flex_wrap: FlexWrap::Wrap,
                         column_gap: px(10.0),
+                        row_gap: px(8.0),
                         ..default()
                     })
                     .with_children(|modes| {
@@ -805,7 +863,9 @@ fn spawn_menu_tree(
                     // Bando + Reloj
                     cust.spawn(Node {
                         flex_direction: FlexDirection::Row,
+                        flex_wrap: FlexWrap::Wrap,
                         column_gap: px(10.0),
+                        row_gap: px(8.0),
                         ..default()
                     })
                     .with_children(|row| {

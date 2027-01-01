@@ -1,6 +1,7 @@
 package cl.ajedrezoriginario.app;
 
 import android.os.Bundle;
+import androidx.core.view.WindowCompat;
 import com.google.androidgamesdk.GameActivity;
 
 public class MainActivity extends GameActivity {
@@ -11,5 +12,6 @@ public class MainActivity extends GameActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
     }
 }

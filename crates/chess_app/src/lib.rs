@@ -21,6 +21,7 @@ mod menu;
 mod persistence;
 mod prefs;
 mod review;
+mod scroll;
 mod sound;
 mod state;
 mod strategies_ui;
@@ -42,6 +43,7 @@ use prefs::PrefsPlugin;
 #[cfg(not(target_os = "android"))]
 use review::PendingStartupAiProbe;
 use review::ReviewPlugin;
+use scroll::TouchScrollPlugin;
 use sound::SoundPlugin;
 use state::{AppState, BoardMetrics, MatchConfig};
 use strategies_ui::StrategiesUiPlugin;
@@ -171,6 +173,7 @@ pub fn run() {
         PersistencePlugin,
         PrefsPlugin,
         SoundPlugin,
+        TouchScrollPlugin,
         AiRunnerPlugin,
     ))
     .run();
